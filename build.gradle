@@ -18,6 +18,10 @@ repositories {
 }
 
 dependencies{
+	// adding spring ai
+	implementation platform("org.springframework.ai:spring-ai-bom:2.0.0")
+	implementation 'org.springframework.ai:spring-ai-starter-model-google-genai'
+
 //	implementation 'net.logstash.logback:logstash-logback-encoder:8.0'
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 //	implementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
@@ -63,12 +67,13 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
+
 tasks.named('bootRun') {
 
-	// Load variables from .env
 	def envFile = file('.env')
 
 	if (envFile.exists()) {
+
 		envFile.eachLine { line ->
 
 			def trimmed = line.trim()
@@ -78,7 +83,6 @@ tasks.named('bootRun') {
 				return
 			}
 
-			// Find =
 			def separatorIndex = trimmed.indexOf('=')
 
 			if (separatorIndex > 0) {
@@ -93,10 +97,32 @@ tasks.named('bootRun') {
 					value = value.substring(1, value.length() - 1)
 				}
 
+				// Check existing OS environment variable
+				def existingValue = System.getenv(key)
+
 				// Existing OS environment variables take priority
-				if (System.getenv(key) == null) {
+				def effectiveValue = existingValue != null
+						? existingValue
+						: value
+
+				if (existingValue == null) {
 					environment key, value
 				}
+
+				// Safe debugging for Gemini API key
+//				if (key == "GEMINI_API_KEY") {
+//
+//					println("========== GEMINI KEY DEBUG ==========")
+//					println("Source: " +
+//							(existingValue != null ? "OS Environment" : ".env"))
+//					println("Key present: " + !effectiveValue.isBlank())
+//					println("Key length: " + effectiveValue.length())
+//					println("Last 4 characters: " +
+//							(effectiveValue.length() >= 4
+//									? effectiveValue.substring(effectiveValue.length() - 4)
+//									: "****"))
+//					println("======================================")
+//				}
 			}
 		}
 	}

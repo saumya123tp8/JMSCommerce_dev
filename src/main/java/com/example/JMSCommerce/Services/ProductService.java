@@ -114,11 +114,11 @@ public class ProductService {
             specification = specification.and(ProductSpecification.minRating(minRating));
         }
 
-        if (inStock) {
+        if (Boolean.TRUE.equals(inStock)) {
             specification = specification.and(ProductSpecification.inStock(inStock));
         }
 
-        if (sale) {
+        if (Boolean.TRUE.equals(sale)) {
             specification = specification.and(ProductSpecification.saleOnly(sale));
         }
 

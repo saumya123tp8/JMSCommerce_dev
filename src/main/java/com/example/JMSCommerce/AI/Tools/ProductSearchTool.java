@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 public class ProductSearchTool {
 
     private final ProductService productService;
+    private final AiProductSearchContext productSearchContext;
 
     @Tool(
             name = "searchProducts",
@@ -105,19 +106,24 @@ public class ProductSearchTool {
                 ? 10
                 : Math.max(1, Math.min(size, 20));
 
-        return productService.searchProducts(
-                search,
-                categoryId,
-                brandId,
-                minPrice,
-                maxPrice,
-                minRating,
-                inStock,
-                sale,
-                sort,
-                safePage,
-                safeSize
-        );
+        ProductSearchResponseDTO searchResponse =
+                productService.searchProducts(
+                        search,
+                        categoryId,
+                        brandId,
+                        minPrice,
+                        maxPrice,
+                        minRating,
+                        inStock,
+                        sale,
+                        sort,
+                        safePage,
+                        safeSize
+                );
+
+        productSearchContext.capture(searchResponse.getContent());
+
+        return searchResponse;
     }
 }
 

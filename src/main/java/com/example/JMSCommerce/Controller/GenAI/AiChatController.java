@@ -1,5 +1,6 @@
 package com.example.JMSCommerce.Controller.GenAI;
 
+import com.example.JMSCommerce.DTOs.AI.AiChatResponseDTO;
 import com.example.JMSCommerce.Services.GenAI.AiChatService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,7 @@ public class AiChatController {
     private final AiChatService aiChatService;
 
     @PostMapping("/chat")
-    public ResponseEntity<ChatResponse> chat(
+    public ResponseEntity<AiChatResponseDTO> chat(
             @RequestBody ChatRequest request
     ) {
 
@@ -29,14 +30,12 @@ public class AiChatController {
             conversationId = UUID.randomUUID().toString();
         }
 
-        String response = aiChatService.chat(
+        AiChatResponseDTO response = aiChatService.chat(
                 request.message(),
                 conversationId
         );
 
-        return ResponseEntity.ok(
-                new ChatResponse(conversationId, response)
-        );
+        return ResponseEntity.ok(response);
     }
 
     public record ChatRequest(

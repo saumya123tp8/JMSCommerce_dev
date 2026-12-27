@@ -1,6 +1,8 @@
 package com.example.JMSCommerce.Services.GenAI;
 
+import com.example.JMSCommerce.AI.Tools.AiProductSearchContext;
 import com.example.JMSCommerce.AI.Tools.ProductSearchTool;
+import com.example.JMSCommerce.DTOs.AI.AiChatResponseDTO;
 import com.example.JMSCommerce.Services.cart.CartOwnerProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
@@ -16,33 +18,30 @@ public class AiChatService {
     private final ProductSearchTool productSearchTool;
     private final ChatMemory chatMemory;
     private final CartOwnerProvider cartOwnerProvider;
+    private final AiProductSearchContext productSearchContext;
 
-
-    public String chat(String message, String conversationId) {
-
-        if (conversationId == null || conversationId.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Conversation ID is required"
-            );
-        }
+    public AiChatResponseDTO chat(String message, String conversationId) {
 
         String ownerId = cartOwnerProvider.getOwnerId();
 
-        String scopedConversationId =
-                ownerId + ":" + conversationId;
+        String scopedConversationId = ownerId + ":" + conversationId;
 
-        return chatClient.prompt()
+        String response = chatClient.prompt()
                 .user(message)
                 .tools(productSearchTool)
-                .advisors(
-                        MessageChatMemoryAdvisor.builder(chatMemory).build()
-                )
-                .advisors(a -> a.param(
+                .advisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                .advisors(advisor -> advisor.param(
                         ChatMemory.CONVERSATION_ID,
                         scopedConversationId
                 ))
                 .call()
                 .content();
+
+        return new AiChatResponseDTO(
+                conversationId,
+                response,
+                productSearchContext.getProducts()
+        );
     }
 
 }
